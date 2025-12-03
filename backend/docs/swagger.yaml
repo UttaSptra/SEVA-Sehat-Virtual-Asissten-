@@ -1,0 +1,532 @@
+basePath: /
+definitions:
+  controllers.AnalyzeResponse:
+    properties:
+      analysis:
+        properties:
+          created_at:
+            type: string
+          daily_plan:
+            items:
+              type: string
+            type: array
+          details:
+            type: string
+          factors:
+            type: string
+          id:
+            type: integer
+          risk_level:
+            type: string
+          risk_score:
+            type: number
+          summary:
+            type: string
+          user_id:
+            type: integer
+        type: object
+      risk:
+        $ref: '#/definitions/models.Risk'
+    type: object
+  controllers.ChatHistoryResponse:
+    properties:
+      messages:
+        items:
+          properties:
+            created_at:
+              type: string
+            message:
+              type: string
+            role:
+              type: string
+          type: object
+        type: array
+    type: object
+  controllers.ChatRequest:
+    properties:
+      message:
+        type: string
+    type: object
+  controllers.ErrorResponse:
+    properties:
+      details:
+        type: string
+      error:
+        type: string
+    type: object
+  models.AnalysisResult:
+    properties:
+      created_at:
+        type: string
+      dailyPlan:
+        type: string
+      details:
+        description: JSON string with per-rule evaluation
+        type: string
+      factors:
+        description: comma separated
+        type: string
+      id:
+        type: integer
+      risk_level:
+        type: string
+      risk_score:
+        type: number
+      summary:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  models.HealthLog:
+    properties:
+      blood_pressure:
+        type: string
+      created_at:
+        type: string
+      data:
+        additionalProperties: true
+        type: object
+      health_score:
+        type: integer
+      heart_rate:
+        type: integer
+      id:
+        type: integer
+      sleep_hours:
+        type: number
+      steps:
+        type: integer
+      stress_level:
+        type: number
+      user_id:
+        type: integer
+    type: object
+  models.HealthLogRequest:
+    properties:
+      blood_pressure:
+        type: string
+      heart_rate:
+        type: integer
+      sleep_hours:
+        type: number
+      steps:
+        type: integer
+    type: object
+  models.KnowledgeSource:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      tags:
+        type: string
+      title:
+        type: string
+      type:
+        description: text | url | file | pdf
+        type: string
+      url:
+        type: string
+      user_id:
+        description: null = global
+        type: integer
+    type: object
+  models.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  models.RegisterRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+    type: object
+  models.Risk:
+    properties:
+      created_at:
+        type: string
+      factors:
+        description: human readable reasons (CSV or JSON string)
+        type: string
+      id:
+        type: integer
+      level:
+        description: low/medium/high
+        type: string
+      score:
+        description: 0-100
+        type: number
+      user_id:
+        type: integer
+    type: object
+host: localhost:5000
+info:
+  contact: {}
+  description: API for SEVA Health Assistant
+  title: SEVA API Documentation
+  version: "1.0"
+paths:
+  /ai/analyze:
+    post:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.AnalysisResult'
+      security:
+      - BearerAuth: []
+      summary: Trigger analysis for latest health log
+      tags:
+      - AI
+  /ai/chat:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Chat message
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.ChatRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Chat with SEVA AI Assistant
+      tags:
+      - AI
+  /ai/chat/history:
+    get:
+      consumes:
+      - application/json
+      description: Ambil riwayat chat terbaru antara user dan SEVA
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/controllers.ChatHistoryResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/controllers.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get chat history
+      tags:
+      - AI
+  /ai/recommendation:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Get recommendation (latest analysis -> template)
+      tags:
+      - AI
+  /ai/today-analysis:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.AnalysisResult'
+      security:
+      - BearerAuth: []
+      summary: Get today's analysis
+      tags:
+      - AI
+  /health:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Health Data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.HealthLogRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Submit health log
+      tags:
+      - Health
+  /health/history:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.HealthLog'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Health history
+      tags:
+      - Health
+  /health/today:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.HealthLog'
+      security:
+      - BearerAuth: []
+      summary: Get today health log
+      tags:
+      - Health
+  /knowledge/import:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Judul sumber
+        in: formData
+        name: title
+        required: true
+        type: string
+      - description: Tags (dipisah koma)
+        in: formData
+        name: tags
+        type: string
+      - description: 'Jenis sumber: text | url | file'
+        in: formData
+        name: source_type
+        required: true
+        type: string
+      - description: Isi teks (jika source_type=text)
+        in: formData
+        name: content
+        type: string
+      - description: URL artikel/PDF (jika source_type=url atau file dari link)
+        in: formData
+        name: url
+        type: string
+      - description: Upload PDF (jika source_type=file)
+        in: formData
+        name: file
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Import knowledge source (jurnal, artikel, dsb)
+      tags:
+      - Knowledge
+  /knowledge/list:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.KnowledgeSource'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - BearerAuth: []
+      summary: List knowledge sources
+      tags:
+      - Knowledge
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user and return JWT token
+      parameters:
+      - description: Login Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Login user
+      tags:
+      - Auth
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user account
+      parameters:
+      - description: Register Request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Register new user
+      tags:
+      - Auth
+  /risk/calculate:
+    post:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Risk'
+      security:
+      - BearerAuth: []
+      summary: Calculate risk from latest health log (manual trigger)
+      tags:
+      - Risk
+  /risk/history:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Risk'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Get risk history
+      tags:
+      - Risk
+  /risk/today:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Risk'
+      security:
+      - BearerAuth: []
+      summary: Get today's risk
+      tags:
+      - Risk
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
