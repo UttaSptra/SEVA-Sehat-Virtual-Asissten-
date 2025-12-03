@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'SevaTitle';
+  src: url('/fonts/SevaTitle.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+}
+
+.seva-title {
+  font-family: 'SevaTitle', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+body {
+  font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #F5F7FA;
+  color: #4A4A4A;
+}
